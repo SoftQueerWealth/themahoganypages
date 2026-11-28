@@ -78,10 +78,10 @@ The same publish path also runs in GitHub Actions. Both jobs sync the Things to 
 
 | Action | When it runs | What it publishes |
 |--------|----------------|-------------------|
-| Deploy Staging | Sunday, Wednesday, and Friday at 14:00 UTC (9:00 AM Eastern standard time, 10:00 AM Eastern daylight time), on push to `staging`, and from the Actions button | `staging.softqueerwealth.com` |
-| Deploy Production | Only from the Actions button | `softqueerwealth.com`, including the last-updated date |
+| Deploy Staging | Every night at 02:00 UTC (9:00 PM Eastern standard time, 10:00 PM Eastern daylight time), on push to `staging`, and from the Actions button | `staging.softqueerwealth.com` |
+| Deploy Production | Every night at 02:00 UTC (9:00 PM Eastern standard time, 10:00 PM Eastern daylight time), and from the Actions button | `softqueerwealth.com`, including the last-updated date |
 
-A merge to `main` does not deploy production. Check staging, then run **Deploy Production**.
+A merge to `main` does not publish the live site on its own. Both sites update from the sheet at 9:00 PM Eastern.
 
 Add these repository secrets (Settings → Secrets and variables → Actions) before the first run:
 
