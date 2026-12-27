@@ -2211,12 +2211,23 @@ nav.rooms button:hover {
 
 .event-card.tp-after-dark,
 .event-card.tp-ball,
+.event-card.tp-ball\/gala,
 .event-card.tp-workshop,
 .event-card.tp-outdoors,
+.event-card.tp-active,
 .event-card.tp-brunch,
 .event-card.tp-happy-hour,
 .event-card.tp-meetup,
 .event-card.tp-day-party,
+.event-card.tp-party,
+.event-card.tp-show,
+.event-card.tp-karaoke,
+.event-card.tp-games,
+.event-card.tp-creative,
+.event-card.tp-conference,
+.event-card.tp-festival,
+.event-card.tp-market,
+.event-card.tp-wellness,
 .event-card.tp-cultural {
   border-left-color: transparent;
 }

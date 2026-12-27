@@ -43,9 +43,7 @@ import { filterUpcomingEvents } from '../../lib/upcomingEvents';
 import type { PrideEvent } from '../../types/event';
 import type { GbpHospitalityItem } from '../../data/globalBlackPride';
 
-const GUIDE_EVENT_SECTIONS = FILTER_SECTIONS.filter((section) => section.label !== 'Vibes').map((section) =>
-  section.label === 'Venue Type' ? { ...section, label: 'Event type' } : section,
-);
+const GUIDE_EVENT_SECTIONS = FILTER_SECTIONS.filter((section) => section.label !== 'Vibes');
 
 const PLACE_FALLBACK_TAGS = new Set(['eat', 'drink', 'dance', 'experience', 'stay', 'wellness', 'hotel']);
 

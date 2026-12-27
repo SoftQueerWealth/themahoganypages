@@ -34,12 +34,22 @@ const API_KEY_PLACEHOLDER = 'YOUR_GOOGLE_SHEETS_API_KEY_HERE';
 const TYPE_LABELS = {
   [EventType.AfterDark]: 'After Dark',
   [EventType.DayParty]: 'Day Party',
+  [EventType.Party]: 'Party',
   [EventType.Brunch]: 'Brunch',
   [EventType.HappyHour]: 'Happy Hour',
-  [EventType.Workshop]: 'Workshop',
-  [EventType.Outdoors]: 'Outdoors',
-  [EventType.Ball]: 'Ball',
   [EventType.Meetup]: 'Meetup',
+  [EventType.Show]: 'Show',
+  [EventType.Karaoke]: 'Karaoke',
+  [EventType.Games]: 'Games',
+  [EventType.Workshop]: 'Workshop',
+  [EventType.Creative]: 'Creative',
+  [EventType.Conference]: 'Conference',
+  [EventType.Festival]: 'Festival',
+  [EventType.Ball]: 'Ball',
+  [EventType.BallGala]: 'Ball/Gala',
+  [EventType.Outdoors]: 'Outdoors',
+  [EventType.Active]: 'Active',
+  [EventType.Market]: 'Market',
   [EventType.Cultural]: 'Cultural',
   [EventType.Wellness]: 'Wellness',
 } satisfies Record<EventType, string>;
@@ -70,22 +80,40 @@ const TYPE_ALIASES: Record<string, EventType> = {
   afterdark: EventType.AfterDark,
   'after dark': EventType.AfterDark,
   [EventType.AfterDark]: EventType.AfterDark,
-  dayparty: EventType.DayParty,
-  'day party': EventType.DayParty,
-  [EventType.DayParty]: EventType.DayParty,
+  dayparty: EventType.Party,
+  'day party': EventType.Party,
+  [EventType.DayParty]: EventType.Party,
+  [EventType.Party]: EventType.Party,
   happyhour: EventType.HappyHour,
   'happy hour': EventType.HappyHour,
   [EventType.HappyHour]: EventType.HappyHour,
   [EventType.Brunch]: EventType.Brunch,
+  [EventType.Meetup]: EventType.Meetup,
+  [EventType.Show]: EventType.Show,
+  [EventType.Karaoke]: EventType.Karaoke,
+  [EventType.Games]: EventType.Games,
   [EventType.Workshop]: EventType.Workshop,
+  [EventType.Creative]: EventType.Creative,
+  [EventType.Conference]: EventType.Conference,
+  [EventType.Festival]: EventType.Festival,
+  [EventType.Ball]: EventType.BallGala,
+  ballgala: EventType.BallGala,
+  'ball/gala': EventType.BallGala,
+  'ball gala': EventType.BallGala,
   [EventType.Outdoors]: EventType.Outdoors,
   outdoor: EventType.Outdoors,
   'outdoors hangout': EventType.Outdoors,
   'outdoor hangout': EventType.Outdoors,
-  [EventType.Ball]: EventType.Ball,
-  [EventType.Meetup]: EventType.Meetup,
+  [EventType.Active]: EventType.Active,
+  [EventType.Market]: EventType.Market,
   [EventType.Cultural]: EventType.Cultural,
   [EventType.Wellness]: EventType.Wellness,
+};
+
+const TYPE_EXPANSIONS: Record<string, EventType[]> = {
+  'outdoors & active': [EventType.Outdoors, EventType.Active],
+  'outdoors and active': [EventType.Outdoors, EventType.Active],
+  'outdoors-&-active': [EventType.Outdoors, EventType.Active],
 };
 
 const DAY_ALIASES: Record<string, DayId> = {
@@ -461,15 +489,25 @@ function normalizeType(value: string): string {
   return TYPE_ALIASES[token] ?? token.replace(/\s+/g, '-');
 }
 
+function expandType(value: string): string[] {
+  const token = normalizeToken(value);
+  const expanded = TYPE_EXPANSIONS[token] ?? TYPE_EXPANSIONS[token.replace(/\s+/g, '-')];
+  if (expanded) return expanded;
+  return [normalizeType(value)].filter(Boolean);
+}
+
 function parseTypes(value: string): string[] {
   if (!value) return [];
 
   const pieces = splitListCell(value);
   if (pieces.length > 1) {
-    return unique(pieces.map(normalizeType).filter(Boolean));
+    return unique(pieces.flatMap(expandType).filter(Boolean));
   }
 
   const normalized = normalizeToken(value);
+  const expanded = TYPE_EXPANSIONS[normalized];
+  if (expanded) return expanded;
+
   const direct = TYPE_ALIASES[normalized];
   if (direct) return [direct];
 
@@ -477,7 +515,7 @@ function parseTypes(value: string): string[] {
     .filter(([alias]) => ` ${normalized} `.includes(` ${alias} `))
     .map(([, type]) => type);
 
-  return unique(found.length > 0 ? found : [normalizeType(value)]);
+  return unique(found.length > 0 ? found : expandType(value));
 }
 
 function parseBoolean(value: string): boolean {
@@ -726,7 +764,7 @@ function parseSheetRows(values: string[][], options: ParseSheetRowsOptions): Pri
       if (isSoldOutStatus(ticketStatus) || isSoldOutStatus(name)) return null;
 
       const types = priceShifted
-        ? [EventType.DayParty]
+        ? [EventType.Party]
         : parseTypes(readEventField(headers, row, 'types', shifted));
       const earlyBirdRaw = readEventPriceField(headers, row, 'earlyBirdPrice', shifted);
       const generalRaw = readEventPriceField(headers, row, 'generalTicketPrice', shifted);
@@ -766,7 +804,7 @@ function parseSheetRows(values: string[][], options: ParseSheetRowsOptions): Pri
       } else if (!statusCtaLabel && ctaHref && !isInstagramUrl(ctaHref)) {
         ctaLabel = free ? 'RSVP Free' : 'Get Tickets';
       }
-      const fallbackCardClass: `tp-${string}` = `tp-${types[0] ?? EventType.DayParty}`;
+      const fallbackCardClass: `tp-${string}` = `tp-${types[0] ?? EventType.Party}`;
       const discountCodeRaw = readDiscountCode(headers, row).trim();
       const discountCode =
         discountCodeRaw && !shouldHideDiscountCode(discountCodeRaw) ? discountCodeRaw : '';

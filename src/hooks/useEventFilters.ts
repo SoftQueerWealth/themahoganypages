@@ -7,6 +7,7 @@ import {
   trackVenueFilterClick,
   trackVibesFilterClick,
 } from '../lib/analytics';
+import { eventMatchesAudienceFilters, eventMatchesTypeFilters } from '../lib/eventFilterMatch';
 import { hasVisibleDiscountCode } from '../lib/parseDiscountDisplay';
 import type { PrideEvent } from '../types/event';
 
@@ -104,14 +105,12 @@ export function useEventFilters(allEvents: PrideEvent[]) {
 
   const isEventVisible = useCallback(
     (event: PrideEvent): boolean => {
-      const cardTypes = event.types.map((t) => t.toLowerCase());
-      const cardAudience = (event.audienceTags ?? []).map((t) => t.toLowerCase());
       const cardVibesNorm = ` ${event.vibesRaw.replace(/\s+/g, ' ').trim()} `;
       const cardDay = event.day.toLowerCase();
 
       if (activeDays.size > 0 && !activeDays.has(cardDay)) return false;
-      if (activeTypes.size > 0 && ![...activeTypes].some((t) => cardTypes.includes(t))) return false;
-      if (activeAudiences.size > 0 && ![...activeAudiences].some((t) => cardAudience.includes(t))) return false;
+      if (!eventMatchesTypeFilters(event.types, activeTypes)) return false;
+      if (!eventMatchesAudienceFilters(event.audienceTags, activeAudiences)) return false;
       if (activeVibes.size > 0 && ![...activeVibes].some((v) => cardVibesNorm.includes(` ${v} `))) return false;
       if (freeOnly && !event.free) return false;
       if (discountOnly && !hasVisibleDiscountCode(event.discountCode)) return false;
